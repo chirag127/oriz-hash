@@ -1,9 +1,16 @@
 import { useRef, useState } from 'react'
+import { Alert, AlertDescription } from '@chirag127/oriz-shell/ui/alert'
+import { Button } from '@chirag127/oriz-shell/ui/button'
+import { Label } from '@chirag127/oriz-shell/ui/label'
+import { Textarea } from '@chirag127/oriz-shell/ui/textarea'
 import { ALGOS, type Algo, type Encoding, hashBytes, hashText, encodeDigest } from '../lib/crypto'
-const formatBytes = (n: number) => (n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(1) + ' KB' : (n / 1048576).toFixed(1) + ' MB')
 import { Digest } from './Digest'
+import { Field, Panel } from './Panel'
+import { Seg } from './Seg'
 
-const encoders: Encoding[] = ['hex', 'base64']
+const formatBytes = (n: number) => (n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(1) + ' KB' : (n / 1048576).toFixed(1) + ' MB')
+
+const encoders = ['hex', 'base64'] as const
 
 export function HashPanel() {
   const [text, setText] = useState('')
@@ -66,47 +73,43 @@ export function HashPanel() {
   }
 
   return (
-    <section className="safe" aria-labelledby="hash-h">
-      <h2 id="hash-h">Hash · SHA-1 / 256 / 384 / 512</h2>
-      <div className="field">
-        <label htmlFor="hash-in">Message</label>
-        <textarea id="hash-in" rows={3} value={text} placeholder="Type text to hash, or drop a file below" onChange={(e) => onText(e.target.value)} />
-      </div>
+    <Panel id="hash-h" title="Hash · SHA-1 / 256 / 384 / 512">
+      <Field>
+        <Label htmlFor="hash-in">Message</Label>
+        <Textarea id="hash-in" rows={3} className="font-mono" value={text} placeholder="Type text to hash, or drop a file below" onChange={(e) => onText(e.target.value)} />
+      </Field>
 
-      <div
-        className={`dropzone${over ? ' over' : ''}`}
+      <Button
+        type="button"
+        variant="outline"
+        className={`h-auto w-full border-dashed py-6 text-muted-foreground whitespace-normal${over ? ' bg-muted border-ring' : ''}`}
         onClick={() => inputRef.current?.click()}
         onDragOver={(e) => { e.preventDefault(); setOver(true) }}
         onDragLeave={() => setOver(false)}
         onDrop={(e) => { e.preventDefault(); setOver(false); const f = e.dataTransfer.files[0]; if (f) hashFile(f) }}
-        role="button"
-        tabIndex={0}
-        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') inputRef.current?.click() }}
       >
         {busy ? 'hashing…' : fileInfo || 'Drop a file or click to hash bytes (never uploaded)'}
-        <input ref={inputRef} type="file" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) hashFile(f) }} />
+      </Button>
+      <input ref={inputRef} type="file" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) hashFile(f) }} />
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Seg label="encoding" value={enc} options={encoders} onChange={onEnc} />
+        <Button type="button" variant="outline" onClick={explain}>explain choice (AI)</Button>
       </div>
 
-      <div className="row between" style={{ marginTop: '1rem' }}>
-        <div className="seg" role="group" aria-label="encoding">
-          {encoders.map((e) => (
-            <button key={e} type="button" aria-pressed={enc === e} onClick={() => onEnc(e)}>{e}</button>
-          ))}
-        </div>
-        <button type="button" className="btn ghost" onClick={explain}>explain choice (AI)</button>
-      </div>
-
-      {err && <p className="err">{err}</p>}
+      {err && <Alert variant="destructive"><AlertDescription>{err}</AlertDescription></Alert>}
 
       {ALGOS.map((a) => (
         <Digest key={a.id} label={a.label} value={digests[a.id] ?? ''} />
       ))}
 
       {ai.state !== 'idle' && (
-        <div className="ai-box">
-          {ai.state === 'think' ? <span className="thinking">thinking…</span> : ai.text}
-        </div>
+        <Alert role="status">
+          <AlertDescription className="whitespace-pre-wrap">
+            {ai.state === 'think' ? 'thinking…' : ai.text}
+          </AlertDescription>
+        </Alert>
       )}
-    </section>
+    </Panel>
   )
 }

@@ -1,8 +1,16 @@
 import { useState } from 'react'
+import { Alert, AlertDescription } from '@chirag127/oriz-shell/ui/alert'
+import { Button } from '@chirag127/oriz-shell/ui/button'
+import { Card, CardContent } from '@chirag127/oriz-shell/ui/card'
+import { Input } from '@chirag127/oriz-shell/ui/input'
+import { Label } from '@chirag127/oriz-shell/ui/label'
+import { Progress } from '@chirag127/oriz-shell/ui/progress'
+import { Separator } from '@chirag127/oriz-shell/ui/separator'
 import { randomBytes, uuidV4 } from '../lib/crypto'
 import { bytesToHex, bytesToBase64 } from '../lib/codec'
 import { generatePassword, estimateStrength, type PasswordOpts } from '../lib/password'
 import { Digest } from './Digest'
+import { Field, Panel } from './Panel'
 
 export function RandomPanel() {
   // random bytes
@@ -48,69 +56,75 @@ export function RandomPanel() {
   }
 
   return (
-    <section className="safe" aria-labelledby="rnd-h">
-      <h2 id="rnd-h">Random · bytes / UUID / password</h2>
-
-      <div className="grid2">
-        <div>
-          <div className="field">
-            <label htmlFor="rnd-n">Random bytes ({n})</label>
-            <input id="rnd-n" type="number" min={1} max={1024} value={n} onChange={(e) => setN(Number(e.target.value))} />
-          </div>
-          <button type="button" className="btn" onClick={genBytes}>generate bytes</button>
+    <Panel id="rnd-h" title="Random · bytes / UUID / password">
+      <div className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))]">
+        <div className="flex flex-col gap-3">
+          <Field>
+            <Label htmlFor="rnd-n">Random bytes ({n})</Label>
+            <Input id="rnd-n" type="number" min={1} max={1024} value={n} onChange={(e) => setN(Number(e.target.value))} />
+          </Field>
+          <div><Button type="button" onClick={genBytes}>generate bytes</Button></div>
           <Digest label="hex" value={rndHex} />
           <Digest label="base64" value={rndB64} />
         </div>
-        <div>
-          <div className="field"><label>UUID v4</label></div>
-          <button type="button" className="btn" onClick={genUuids}>generate 5 UUIDs</button>
+        <div className="flex flex-col gap-3">
+          <Field><Label>UUID v4</Label></Field>
+          <div><Button type="button" onClick={genUuids}>generate 5 UUIDs</Button></div>
           {uuids.length > 0 && (
-            <div className="digest">
-              <div className="lbl"><span>uuid v4 ×5</span></div>
-              {uuids.map((u) => <code key={u}>{u}</code>)}
-            </div>
+            <Card size="sm" className="bg-muted">
+              <CardContent>
+                <span className="text-xs font-semibold text-muted-foreground">uuid v4 ×5</span>
+                {uuids.map((u) => <code key={u} className="block break-all text-sm">{u}</code>)}
+              </CardContent>
+            </Card>
           )}
         </div>
       </div>
 
-      <hr style={{ border: 0, borderTop: '1px solid var(--border)', margin: '1.5rem 0' }} />
+      <Separator className="my-2" />
 
-      <div className="field">
-        <label htmlFor="pw-len">Password length ({opts.length})</label>
-        <input id="pw-len" type="range" min={4} max={64} value={opts.length} onChange={(e) => setOpts({ ...opts, length: Number(e.target.value) })} />
-      </div>
-      <div className="row" style={{ marginBottom: '1rem', gap: '1rem' }}>
+      <Field>
+        <Label htmlFor="pw-len">Password length ({opts.length})</Label>
+        <input id="pw-len" type="range" className="w-full accent-primary" min={4} max={64} value={opts.length} onChange={(e) => setOpts({ ...opts, length: Number(e.target.value) })} />
+      </Field>
+      <div className="flex flex-wrap gap-4">
         {(['lower', 'upper', 'digits', 'symbols'] as const).map((k) => (
-          <label key={k} className="chk">
-            <input type="checkbox" checked={opts[k]} onChange={(e) => setOpts({ ...opts, [k]: e.target.checked })} />{k}
-          </label>
+          <Label key={k} className="cursor-pointer">
+            <input type="checkbox" className="size-4 accent-primary" checked={opts[k]} onChange={(e) => setOpts({ ...opts, [k]: e.target.checked })} />{k}
+          </Label>
         ))}
-        <label className="chk">
-          <input type="checkbox" checked={!!opts.noAmbiguous} onChange={(e) => setOpts({ ...opts, noAmbiguous: e.target.checked })} />no look-alikes
-        </label>
+        <Label className="cursor-pointer">
+          <input type="checkbox" className="size-4 accent-primary" checked={!!opts.noAmbiguous} onChange={(e) => setOpts({ ...opts, noAmbiguous: e.target.checked })} />no look-alikes
+        </Label>
       </div>
-      <div className="row between">
-        <button type="button" className="btn" onClick={genPw}>generate password</button>
-        {pw && <button type="button" className="btn ghost" onClick={assess}>assess (AI)</button>}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Button type="button" onClick={genPw}>generate password</Button>
+        {pw && <Button type="button" variant="outline" onClick={assess}>assess (AI)</Button>}
       </div>
-      {pwErr && <p className="err">{pwErr}</p>}
+      {pwErr && <Alert variant="destructive"><AlertDescription>{pwErr}</AlertDescription></Alert>}
       {pw && (
         <>
           <Digest label="password" value={pw} />
           {strength && (
             <>
-              <div className="meter" data-score={strength.score} aria-hidden="true">
-                {[0, 1, 2, 3, 4].map((i) => <span key={i} />)}
-              </div>
-              <p className="hint">{strength.label} · ~{strength.bits} bits entropy</p>
+              <Progress
+                value={((strength.score + 1) / 5) * 100}
+                aria-label="password strength"
+                className={strength.score <= 1 ? 'bg-destructive/20 [&>div]:bg-destructive' : undefined}
+              />
+              <p className="text-sm text-muted-foreground">{strength.label} · ~{strength.bits} bits entropy</p>
             </>
           )}
         </>
       )}
       {ai.state !== 'idle' && (
-        <div className="ai-box">{ai.state === 'think' ? <span className="thinking">thinking…</span> : ai.text}</div>
+        <Alert role="status">
+          <AlertDescription className="whitespace-pre-wrap">
+            {ai.state === 'think' ? 'thinking…' : ai.text}
+          </AlertDescription>
+        </Alert>
       )}
-      <p className="hint warn" style={{ marginTop: '0.75rem' }}>AI assess sends only the pattern (length + entropy), never the actual password.</p>
-    </section>
+      <p className="text-sm text-muted-foreground">AI assess sends only the pattern (length + entropy), never the actual password.</p>
+    </Panel>
   )
 }

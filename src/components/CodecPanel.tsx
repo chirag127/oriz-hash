@@ -1,9 +1,14 @@
 import { useState } from 'react'
+import { Alert, AlertDescription } from '@chirag127/oriz-shell/ui/alert'
+import { Label } from '@chirag127/oriz-shell/ui/label'
+import { NativeSelect, NativeSelectOption } from '@chirag127/oriz-shell/ui/native-select'
+import { Textarea } from '@chirag127/oriz-shell/ui/textarea'
 import {
   textToBase64, base64ToText, bytesToHex, hexToBytes,
   textToBytes, bytesToText, bytesToBase64, base64ToBytes,
 } from '../lib/codec'
 import { Digest } from './Digest'
+import { Field, Panel } from './Panel'
 
 type Op = 'b64enc' | 'b64dec' | 'hexenc' | 'hexdec' | 'hex2b64' | 'b642hex'
 
@@ -48,26 +53,25 @@ export function CodecPanel() {
   const canUrl = op === 'b64enc' || op === 'hex2b64'
 
   return (
-    <section className="safe" aria-labelledby="codec-h">
-      <h2 id="codec-h">Base64 / Hex converter</h2>
-      <div className="field">
-        <label htmlFor="codec-op">Operation</label>
-        <select id="codec-op" value={op} onChange={(e) => { const v = e.target.value as Op; setOp(v); run(v) }}>
-          {OPS.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
-        </select>
-      </div>
-      <div className="field">
-        <label htmlFor="codec-in">Input</label>
-        <textarea id="codec-in" rows={3} value={input} onChange={(e) => { setInput(e.target.value); run(op, e.target.value) }} />
-      </div>
+    <Panel id="codec-h" title="Base64 / Hex converter">
+      <Field>
+        <Label htmlFor="codec-op">Operation</Label>
+        <NativeSelect id="codec-op" value={op} onChange={(e) => { const v = e.target.value as Op; setOp(v); run(v) }}>
+          {OPS.map((o) => <NativeSelectOption key={o.id} value={o.id}>{o.label}</NativeSelectOption>)}
+        </NativeSelect>
+      </Field>
+      <Field>
+        <Label htmlFor="codec-in">Input</Label>
+        <Textarea id="codec-in" rows={3} className="font-mono" value={input} onChange={(e) => { setInput(e.target.value); run(op, e.target.value) }} />
+      </Field>
       {canUrl && (
-        <label className="chk">
-          <input type="checkbox" checked={urlSafe} onChange={(e) => { setUrlSafe(e.target.checked); run(op, input, e.target.checked) }} />
+        <Label className="cursor-pointer">
+          <input type="checkbox" className="size-4 accent-primary" checked={urlSafe} onChange={(e) => { setUrlSafe(e.target.checked); run(op, input, e.target.checked) }} />
           URL-safe (no padding)
-        </label>
+        </Label>
       )}
-      {err && <p className="err">{err}</p>}
+      {err && <Alert variant="destructive"><AlertDescription>{err}</AlertDescription></Alert>}
       <Digest label="output" value={out} />
-    </section>
+    </Panel>
   )
 }

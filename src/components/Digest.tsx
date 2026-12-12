@@ -1,4 +1,7 @@
 import { useState } from 'react'
+import { Badge } from '@chirag127/oriz-shell/ui/badge'
+import { Button } from '@chirag127/oriz-shell/ui/button'
+import { Card, CardContent } from '@chirag127/oriz-shell/ui/card'
 
 export function Digest({ label, value }: { label: string; value: string }) {
   const [copied, setCopied] = useState(false)
@@ -13,14 +16,16 @@ export function Digest({ label, value }: { label: string; value: string }) {
     }
   }
   return (
-    <div className="digest">
-      <div className="lbl">
-        <span>{label}</span>
-        <button type="button" className="copy" onClick={copy}>
-          {copied ? 'copied' : 'copy'}
-        </button>
-      </div>
-      <code>{value}</code>
-    </div>
+    <Card size="sm" className="mt-4 bg-muted">
+      <CardContent>
+        <div className="flex items-center justify-between gap-2">
+          <Badge variant="secondary">{label}</Badge>
+          <Button type="button" variant="outline" size="xs" onClick={copy}>
+            {copied ? 'copied' : 'copy'}
+          </Button>
+        </div>
+        <code className="block break-all text-sm leading-6">{value}</code>
+      </CardContent>
+    </Card>
   )
 }

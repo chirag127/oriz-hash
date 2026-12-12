@@ -1,9 +1,19 @@
 import { useState } from 'react'
+import { Alert, AlertDescription } from '@chirag127/oriz-shell/ui/alert'
+import { Button } from '@chirag127/oriz-shell/ui/button'
+import { Input } from '@chirag127/oriz-shell/ui/input'
+import { Label } from '@chirag127/oriz-shell/ui/label'
+import { NativeSelect, NativeSelectOption } from '@chirag127/oriz-shell/ui/native-select'
+import { Textarea } from '@chirag127/oriz-shell/ui/textarea'
 import { ALGOS, type Algo, type Encoding, hmac } from '../lib/crypto'
 import { textToBytes, hexToBytes, base64ToBytes } from '../lib/codec'
 import { Digest } from './Digest'
+import { Field, Panel } from './Panel'
+import { Seg } from './Seg'
 
 type KeyFmt = 'text' | 'hex' | 'base64'
+const KEY_FMTS = ['text', 'hex', 'base64'] as const
+const ENCODINGS = ['hex', 'base64'] as const
 
 function keyBytes(v: string, fmt: KeyFmt): Uint8Array {
   if (fmt === 'hex') return hexToBytes(v)
@@ -32,38 +42,33 @@ export function HmacPanel() {
   }
 
   return (
-    <section className="safe" aria-labelledby="hmac-h">
-      <h2 id="hmac-h">HMAC</h2>
-      <div className="field">
-        <label htmlFor="hmac-msg">Message</label>
-        <textarea id="hmac-msg" rows={3} value={msg} onChange={(e) => setMsg(e.target.value)} />
+    <Panel id="hmac-h" title="HMAC">
+      <Field>
+        <Label htmlFor="hmac-msg">Message</Label>
+        <Textarea id="hmac-msg" rows={3} className="font-mono" value={msg} onChange={(e) => setMsg(e.target.value)} />
+      </Field>
+      <Field>
+        <Label htmlFor="hmac-key">Secret key</Label>
+        <Input id="hmac-key" type="text" value={key} onChange={(e) => setKey(e.target.value)} />
+      </Field>
+      <div className="flex flex-wrap items-center gap-3">
+        <span className="text-sm text-muted-foreground">key as</span>
+        <Seg label="key format" value={keyFmt} options={KEY_FMTS} onChange={setKeyFmt} />
       </div>
-      <div className="field">
-        <label htmlFor="hmac-key">Secret key</label>
-        <input id="hmac-key" type="text" value={key} onChange={(e) => setKey(e.target.value)} />
-      </div>
-      <div className="row" style={{ marginBottom: '1rem' }}>
-        <div className="seg" role="group" aria-label="key format">
-          {(['text', 'hex', 'base64'] as KeyFmt[]).map((f) => (
-            <button key={f} type="button" aria-pressed={keyFmt === f} onClick={() => setKeyFmt(f)}>{f}</button>
-          ))}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <Label htmlFor="hmac-algo">algo</Label>
+          <NativeSelect id="hmac-algo" value={algo} onChange={(e) => setAlgo(e.target.value as Algo)}>
+            {ALGOS.map((a) => <NativeSelectOption key={a.id} value={a.id}>{a.label}</NativeSelectOption>)}
+          </NativeSelect>
         </div>
+        <Seg label="encoding" value={enc} options={ENCODINGS} onChange={setEnc} />
       </div>
-      <div className="row between" style={{ marginBottom: '1rem' }}>
-        <label className="hint">algo{' '}
-          <select value={algo} onChange={(e) => setAlgo(e.target.value as Algo)}>
-            {ALGOS.map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}
-          </select>
-        </label>
-        <div className="seg" role="group" aria-label="encoding">
-          {(['hex', 'base64'] as Encoding[]).map((e) => (
-            <button key={e} type="button" aria-pressed={enc === e} onClick={() => setEnc(e)}>{e}</button>
-          ))}
-        </div>
+      <div>
+        <Button type="button" onClick={run} disabled={!key}>compute HMAC</Button>
       </div>
-      <button type="button" className="btn" onClick={run} disabled={!key}>compute HMAC</button>
-      {err && <p className="err">{err}</p>}
+      {err && <Alert variant="destructive"><AlertDescription>{err}</AlertDescription></Alert>}
       <Digest label={`HMAC-${algo}`} value={out} />
-    </section>
+    </Panel>
   )
 }

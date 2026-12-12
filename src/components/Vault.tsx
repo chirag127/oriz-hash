@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import '../styles/vault.css'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@chirag127/oriz-shell/ui/tabs'
 import { HashPanel } from './HashPanel'
 import { HmacPanel } from './HmacPanel'
 import { CodecPanel } from './CodecPanel'
@@ -25,27 +25,18 @@ export default function Vault() {
     return () => removeEventListener('hashchange', sync)
   }, [])
   return (
-    <>
-      <div className="tumbler" role="tablist" aria-label="tools">
+    <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)} className="gap-4">
+      <TabsList aria-label="tools" className="h-auto flex-wrap justify-start">
         {TABS.map((t) => (
-          <button
-            key={t.id}
-            role="tab"
-            aria-selected={tab === t.id}
-            aria-controls={`panel-${t.id}`}
-            id={`tab-${t.id}`}
-            onClick={() => setTab(t.id)}
-          >
+          <TabsTrigger key={t.id} value={t.id} className="px-4 py-2">
             {t.label}
-          </button>
+          </TabsTrigger>
         ))}
-      </div>
-      <div id={`panel-${tab}`} role="tabpanel" aria-labelledby={`tab-${tab}`}>
-        {tab === 'hash' && <HashPanel />}
-        {tab === 'hmac' && <HmacPanel />}
-        {tab === 'codec' && <CodecPanel />}
-        {tab === 'random' && <RandomPanel />}
-      </div>
-    </>
+      </TabsList>
+      <TabsContent value="hash"><HashPanel /></TabsContent>
+      <TabsContent value="hmac"><HmacPanel /></TabsContent>
+      <TabsContent value="codec"><CodecPanel /></TabsContent>
+      <TabsContent value="random"><RandomPanel /></TabsContent>
+    </Tabs>
   )
 }

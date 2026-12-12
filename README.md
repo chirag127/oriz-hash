@@ -79,7 +79,7 @@ oriz-hash/
 │   ├── layouts/Layout.astro
 │   ├── pages/index.astro
 │   ├── pwa.ts
-│   └── styles/                # theme.css, vault.css
+│   └── styles/                # theme.css
 ├── public/                    # favicon, icons, screenshots, llms.txt, robots.txt
 ├── gh-info/                   # GitHub Pages info/landing page source
 ├── PWABUILDER.md              # Android/store packaging notes
