@@ -1,69 +1,55 @@
 ---
-import '../styles/theme.css'
+import '../styles/global.css'
 import { pwaInfo } from 'virtual:pwa-info'
-import OzToolShell from '@chirag127/oz-chrome/components/OzToolShell.astro'
+import Base from '@chirag127/oriz-shell/BaseLayout.astro'
+import Footer from '@chirag127/oriz-shell/Footer.astro'
+import Header from '@chirag127/oriz-shell/Header.astro'
+import Sidebar from '@chirag127/oriz-shell/Sidebar.astro'
 
 interface Props {
   title?: string
   description?: string
-  path?: string
 }
 const {
   title = 'oriz Hash — Free SHA-256/512 & HMAC Generator, No Signup',
   description = 'Free online hash generator — SHA-1/256/384/512, HMAC, base64 & hex, random bytes, password generator, UUID. 100% in your browser, nothing uploaded, no signup.',
-  path = '/',
 } = Astro.props
-const site = Astro.site ?? new URL('https://hash.oriz.in')
-const canonical = new URL(path, site).href
-const ogImage = new URL('/icons/icon-512.png', site).href
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'SoftwareApplication',
-  name: 'oriz Hash',
-  applicationCategory: 'UtilitiesApplication',
-  operatingSystem: 'Web',
-  url: site.href,
-  description,
-  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-}
+const origin = 'https://hash.oriz.in'
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'oriz Hash',
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Web',
+    url: `${origin}/`,
+    description,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+]
+const tools = [
+  { label: 'Hash', href: '/#hash' },
+  { label: 'HMAC', href: '/#hmac' },
+  { label: 'Base64 / Hex', href: '/#codec' },
+  { label: 'Random and passwords', href: '/#random' },
+]
+const nav = [{ label: 'Source', href: 'https://github.com/chirag127/oriz-hash' }]
+const ogImage = `${origin}/icons/icon-512.png`
 ---
-
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
-    <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+<Base title={title} description={description} siteName="Oriz Hash" siteUrl={origin} jsonLd={jsonLd}>
+  <Fragment slot="head">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/icons/icon-192.png" />
-    <meta name="theme-color" content="#c6ff35" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="Hash" />
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
-    <meta property="og:site_name" content="oriz Hash" />
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
-    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
     {pwaInfo && <Fragment set:html={pwaInfo.webManifest.linkTag} />}
     <script src="/src/pwa.ts"></script>
-  </head>
-  <body>
-    <OzToolShell site="hash" title="vault" wordmarkHref="https://oriz.in" themeColor="#c6ff35">
-      <slot />
-      <Fragment slot="footer">
-        <a href="https://github.com/chirag127/oriz-hash">source</a>
-        <span>100% client-side</span>
-      </Fragment>
-    </OzToolShell>
-  </body>
-</html>
+  </Fragment>
+  <Header slot="header" name="Oriz Hash" homeHref="/" badge="HASH" section="Hash" nav={nav} tools={tools} />
+  <Sidebar slot="sidebar" items={tools} label="Hash tools" />
+  <slot />
+  <Footer slot="footer" name="Oriz Hash" blurb="Hashes, HMAC, encoders and random generators that run in your browser." sectionTitle="Hash" links={nav} toolsTitle="Tools" tools={tools} credit="Nothing you type is uploaded." />
+</Base>

@@ -42,14 +42,14 @@ export function HmacPanel() {
         <label htmlFor="hmac-key">Secret key</label>
         <input id="hmac-key" type="text" value={key} onChange={(e) => setKey(e.target.value)} />
       </div>
-      <div className="row" style={{ marginBottom: 'var(--oz-space-4)' }}>
+      <div className="row" style={{ marginBottom: '1rem' }}>
         <div className="seg" role="group" aria-label="key format">
           {(['text', 'hex', 'base64'] as KeyFmt[]).map((f) => (
             <button key={f} type="button" aria-pressed={keyFmt === f} onClick={() => setKeyFmt(f)}>{f}</button>
           ))}
         </div>
       </div>
-      <div className="row between" style={{ marginBottom: 'var(--oz-space-4)' }}>
+      <div className="row between" style={{ marginBottom: '1rem' }}>
         <label className="hint">algo{' '}
           <select value={algo} onChange={(e) => setAlgo(e.target.value as Algo)}>
             {ALGOS.map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}

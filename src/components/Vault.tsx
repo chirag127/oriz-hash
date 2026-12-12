@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import '../styles/vault.css'
 import { HashPanel } from './HashPanel'
 import { HmacPanel } from './HmacPanel'
@@ -15,6 +15,15 @@ const TABS: { id: Tab; label: string }[] = [
 
 export default function Vault() {
   const [tab, setTab] = useState<Tab>('hash')
+  useEffect(() => {
+    const sync = () => {
+      const h = location.hash.slice(1)
+      if (TABS.some((t) => t.id === h)) setTab(h as Tab)
+    }
+    sync()
+    addEventListener('hashchange', sync)
+    return () => removeEventListener('hashchange', sync)
+  }, [])
   return (
     <>
       <div className="tumbler" role="tablist" aria-label="tools">

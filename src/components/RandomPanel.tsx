@@ -73,13 +73,13 @@ export function RandomPanel() {
         </div>
       </div>
 
-      <hr style={{ border: 0, borderTop: '1px solid var(--oz-border)', margin: 'var(--oz-space-6) 0' }} />
+      <hr style={{ border: 0, borderTop: '1px solid var(--border)', margin: '1.5rem 0' }} />
 
       <div className="field">
         <label htmlFor="pw-len">Password length ({opts.length})</label>
         <input id="pw-len" type="range" min={4} max={64} value={opts.length} onChange={(e) => setOpts({ ...opts, length: Number(e.target.value) })} />
       </div>
-      <div className="row" style={{ marginBottom: 'var(--oz-space-4)', gap: 'var(--oz-space-4)' }}>
+      <div className="row" style={{ marginBottom: '1rem', gap: '1rem' }}>
         {(['lower', 'upper', 'digits', 'symbols'] as const).map((k) => (
           <label key={k} className="chk">
             <input type="checkbox" checked={opts[k]} onChange={(e) => setOpts({ ...opts, [k]: e.target.checked })} />{k}
@@ -110,7 +110,7 @@ export function RandomPanel() {
       {ai.state !== 'idle' && (
         <div className="ai-box">{ai.state === 'think' ? <span className="thinking">thinking…</span> : ai.text}</div>
       )}
-      <p className="hint warn" style={{ marginTop: 'var(--oz-space-3)' }}>AI assess sends only the pattern (length + entropy), never the actual password.</p>
+      <p className="hint warn" style={{ marginTop: '0.75rem' }}>AI assess sends only the pattern (length + entropy), never the actual password.</p>
     </section>
   )
 }

@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { ALGOS, type Algo, type Encoding, hashBytes, hashText, encodeDigest } from '../lib/crypto'
-import { formatBytes } from '@chirag127/oz-file'
+const formatBytes = (n: number) => (n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(1) + ' KB' : (n / 1048576).toFixed(1) + ' MB')
 import { Digest } from './Digest'
 
 const encoders: Encoding[] = ['hex', 'base64']
@@ -87,7 +87,7 @@ export function HashPanel() {
         <input ref={inputRef} type="file" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) hashFile(f) }} />
       </div>
 
-      <div className="row between" style={{ marginTop: 'var(--oz-space-4)' }}>
+      <div className="row between" style={{ marginTop: '1rem' }}>
         <div className="seg" role="group" aria-label="encoding">
           {encoders.map((e) => (
             <button key={e} type="button" aria-pressed={enc === e} onClick={() => onEnc(e)}>{e}</button>
